@@ -25,11 +25,24 @@ evl_PanicTypes = {
     'Police' : '3'
 }
 
+# Partition state reports replace the previous alarm/armed/delay state. In
+# particular, 652 is also sent when the bell cutoff timer expires after an alarm;
+# it must clear the alarm flag even though the partition remains armed.
+# Keep unrelated trouble, power and zone information out of this reset.
+_PARTITION_STATUS_CLEAR = {
+    'alarm': False,
+    'armed_away': False,
+    'armed_stay': False,
+    'armed_zero_entry_delay': False,
+    'exit_delay': False,
+    'entry_delay': False,
+}
+
 evl_ArmModes = {
-        '0' : {'name' : 'Arm Away', 'status':{'armed_away': True, 'armed_zero_entry_delay': False, 'alpha':'Arm Away', 'exit_delay':False, 'entry_delay': False }},
-        '1' : {'name' : 'Arm Stay', 'status':{'armed_stay': True, 'armed_zero_entry_delay': False, 'alpha':'Arm Stay', 'exit_delay':False, 'entry_delay': False }},
-        '2' : {'name' : 'Arm Zero Entry Away', 'status':{'armed_away': True, 'armed_zero_entry_delay': True, 'alpha':'Arm Zero Entry Away', 'exit_delay':False, 'entry_delay': False }},
-        '3' : {'name' : 'Arm Zero Entry Stay', 'status':{'armed_stay': True, 'armed_zero_entry_delay': True, 'alpha':'Arm Zero Entry Stay', 'exit_delay':False, 'entry_delay': False }}
+        '0' : {'name' : 'Arm Away', 'status':dict(_PARTITION_STATUS_CLEAR, armed_away=True, alpha='Arm Away')},
+        '1' : {'name' : 'Arm Stay', 'status':dict(_PARTITION_STATUS_CLEAR, armed_stay=True, alpha='Arm Stay')},
+        '2' : {'name' : 'Arm Zero Entry Away', 'status':dict(_PARTITION_STATUS_CLEAR, armed_away=True, armed_zero_entry_delay=True, alpha='Arm Zero Entry Away')},
+        '3' : {'name' : 'Arm Zero Entry Stay', 'status':dict(_PARTITION_STATUS_CLEAR, armed_stay=True, armed_zero_entry_delay=True, alpha='Arm Zero Entry Stay')}
     }
 
 evl_ResponseTypes = {
@@ -52,14 +65,14 @@ evl_ResponseTypes = {
     '610' : {'name':'Zone Restored', 'handler':'zone_state_change', 'status':{'open' : False}},
 
 #PARTITION UPDATES
-    '650' : {'name':'Ready', 'handler':'partition_state_change', 'status':{'ready' : True, 'alpha' : 'Ready'}},
-    '651' : {'name':'Not Ready', 'handler':'partition_state_change', 'status':{'ready' : False, 'alpha' : 'Not Ready'}},
+    '650' : {'name':'Ready', 'handler':'partition_state_change', 'status':dict(_PARTITION_STATUS_CLEAR, ready=True, alpha='Ready')},
+    '651' : {'name':'Not Ready', 'handler':'partition_state_change', 'status':dict(_PARTITION_STATUS_CLEAR, ready=False, alpha='Not Ready')},
     '652' : {'name':'Armed', 'handler':'partition_state_change'},
-    '653' : {'name':'Ready - Force Arming Enabled', 'handler':'partition_state_change', 'status':{'ready': True, 'alpha' : 'Ready - Force Arm'}},
+    '653' : {'name':'Ready - Force Arming Enabled', 'handler':'partition_state_change', 'status':dict(_PARTITION_STATUS_CLEAR, ready=True, alpha='Ready - Force Arm')},
     '654' : {'name':'Alarm', 'handler':'partition_state_change', 'status':{'alarm' : True, 'alpha' : 'Alarm'}},
     '655' : {'name':'Disarmed', 'handler':'partition_state_change', 'status' : {'alarm' : False, 'armed_stay' : False, 'armed_zero_entry_delay': False, 'armed_away' : False, 'exit_delay' : False, 'entry_delay' : False, 'alpha' : 'Disarmed'}},
-    '656' : {'name':'Exit Delay in Progress', 'handler':'partition_state_change', 'status':{'exit_delay' : True, 'alpha' : 'Exit Delay In Progress'}},
-    '657' : {'name':'Entry Delay in Progress', 'handler':'partition_state_change', 'status':{'entry_delay' : True, 'alpha' : 'Entry Delay in Progress'}},
+    '656' : {'name':'Exit Delay in Progress', 'handler':'partition_state_change', 'status':dict(_PARTITION_STATUS_CLEAR, exit_delay=True, alpha='Exit Delay In Progress')},
+    '657' : {'name':'Entry Delay in Progress', 'handler':'partition_state_change', 'status':dict(_PARTITION_STATUS_CLEAR, entry_delay=True, alpha='Entry Delay in Progress')},
     '663' : {'name':'ChimeOn', 'handler':'partition_state_change', 'status': {'chime': True}},
     '664' : {'name':'ChimeOff', 'handler':'partition_state_change', 'status': {'chime': False}},
     '673' : {'name':'Busy', 'handler':'partition_state_change', 'status': {'alpha': 'Busy'}},
